@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d16">
+    <title>Smart Industrial Robot | Control Center</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>SMART<span>ROBOT</span></h2>
+                <small>INDUSTRIAL AUTONOMOUS SYSTEM</small>
+            </div>
+        </div>
+
+        <div class="connection">
+            <span class="status-dot"></span>
+            <span id="connectionStatus">CONNECTING</span>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">PROJECT 02 / ESP8266 NODEMCU</p>
+                <h1>Industrial Robot <span>Control Center</span></h1>
+                <p class="subtitle">
+                    Real-time surveillance and autonomous obstacle avoidance.
+                </p>
+            </div>
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <span id="systemStatus">WAITING FOR DATA</span>
+            </div>
+        </section>
+
+        <section class="overview-grid">
+            <article class="metric-card">
+                <p>ULTRASONIC DISTANCE</p>
+                <h2><span id="distanceValue">--</span> <small>cm</small></h2>
+                <span class="metric-note">HC-SR04 SENSOR</span>
+            </article>
+
+            <article class="metric-card">
+                <p>LEFT IR SENSOR</p>
+                <h2 id="leftIR">--</h2>
+                <span class="metric-note">LEFT SIDE DETECTION</span>
+            </article>
+
+            <article class="metric-card">
+                <p>RIGHT IR SENSOR</p>
+                <h2 id="rightIR">--</h2>
+                <span class="metric-note">RIGHT SIDE DETECTION</span>
+            </article>
+
+            <article class="metric-card">
+                <p>BUZZER</p>
+                <h2 id="buzzerStatus">--</h2>
+                <span class="metric-note">ALERT SYSTEM</span>
+            </article>
+        </section>
+
+        <section class="workspace">
+
+            <article class="panel factory-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">LIVE SIMULATION</p>
+                        <h2>Virtual Factory</h2>
+                    </div>
+                    <span class="live-label">● LIVE VIEW</span>
+                </div>
+
+                <div class="factory" id="factory">
+                    <div class="factory-label">FACTORY FLOOR</div>
+
+                    <div class="obstacle obstacle-one">OBSTACLE</div>
+                    <div class="obstacle obstacle-two">OBSTACLE</div>
+
+                    <div class="robot" id="robot">
+                        <div class="robot-sensor"></div>
+                        <div class="robot-body">
+                            <span>ROBOT</span>
+                        </div>
+                        <div class="wheel wheel-left"></div>
+                        <div class="wheel wheel-right"></div>
+                    </div>
+
+                    <div class="factory-grid"></div>
+                </div>
+
+                <div class="robot-info">
+                    <span>ROBOT ACTIVITY</span>
+                    <strong id="robotActivity">Waiting for sensor data</strong>
+                </div>
+            </article>
+
+            <article class="panel control-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">OPERATION MODE</p>
+                        <h2>Robot Controls</h2>
+                    </div>
+                </div>
+
+                <div class="mode-switch">
+                    <button id="autoMode" class="mode-button active">
+                        AUTO MODE
+                    </button>
+                    <button id="manualMode" class="mode-button">
+                        MANUAL MODE
+                    </button>
+                </div>
+
+                <div id="autoSection">
+                    <div class="mode-description">
+                        <h3>Autonomous Navigation</h3>
+                        <p>
+                            The robot uses ultrasonic and IR sensor readings
+                            to identify obstacles and navigate around them.
+                        </p>
+                    </div>
+                    <div class="mode-indicator">
+                        <span class="status-dot"></span>
+                        <span id="autoStatus">Waiting for live data</span>
+                    </div>
+                </div>
+
+                <div id="manualSection" class="hidden">
+                    <div class="mode-description">
+                        <h3>Manual Navigation</h3>
+                        <p>
+                            Use the controls to preview manual movement
+                            in the virtual factory.
+                        </p>
+                    </div>
+
+                    <div class="direction-controls">
+                        <button class="direction-button" data-direction="forward">▲</button>
+                        <div>
+                            <button class="direction-button" data-direction="left">◀</button>
+                            <button class="direction-button stop-button" data-direction="stop">■</button>
+                            <button class="direction-button" data-direction="right">▶</button>
+                        </div>
+                        <button class="direction-button" data-direction="reverse">▼</button>
+                    </div>
+
+                    <p class="control-note">
+                        Website preview only. Hardware control will be connected
+                        in a later stage.
+                    </p>
+                </div>
+            </article>
+
+        </section>
+
+        <section class="panel activity-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">SYSTEM MONITORING</p>
+                    <h2>Robot Activity</h2>
+                </div>
+                <span class="live-label">ADAFRUIT IO</span>
+            </div>
+
+            <div class="activity-content">
+                <div>
+                    <span class="activity-label">CURRENT STATUS</span>
+                    <h3 id="activityStatus">Waiting for data</h3>
+                </div>
+                <div>
+                    <span class="activity-label">LAST UPDATED</span>
+                    <h3 id="lastUpdated">--</h3>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>SMART INDUSTRIAL ROBOT © 2026</p>
+            <p>ESP8266 NODEMCU · IoT · AUTONOMOUS NAVIGATION</p>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
