@@ -245,8 +245,12 @@ function start() {
 // Adafruit credentials are no longer entered in the website.
 // Cloudflare securely handles the Adafruit IO connection.
 
-$("settingsOpen").textContent = "CLOUD CONNECTED";
-$("settingsOpen").disabled = true;
+const settingsButton = $("settingsOpen");
+
+if (settingsButton) {
+  settingsButton.textContent = "CLOUD CONNECTED";
+  settingsButton.disabled = true;
+}
 
 // Manual refresh button
 $("refresh").onclick = refresh;
