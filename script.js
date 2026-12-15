@@ -1,411 +1,326 @@
 
-const AIO_USERNAME = "Aarush18";
-const GROUP = "smart-industrial-robot";
-
-const FEEDS = {
-    distance: `${GROUP}.distance`,
-    leftIR: `${GROUP}.left-ir`,
-    rightIR: `${GROUP}.right-ir`,
-    robotStatus: `${GROUP}.robot-status`,
-    buzzer: `${GROUP}.buzzer`
-};
-
-// Keep the existing 15-second refresh interval.
-const REFRESH_INTERVAL = 15000;
+// ============================================================
+// SMART INDUSTRIAL ROBOT - PROJECT 02
+// ESP8266 NodeMCU ESP-12E
+// Dashboard connected through Cloudflare Worker
+// Cloud data source: Adafruit IO
+// ============================================================
 
 const $ = id => document.getElementById(id);
 
-const distanceValue = $("distanceValue");
-const leftIR = $("leftIR");
-const rightIR = $("rightIR");
-const buzzerStatus = $("buzzerStatus");
+const API_URL =
+  "https://crimson-frog-06b6.aarushssoni18.workers.dev/api/telemetry";
 
-const robot = $("robot");
-const robotActivity = $("robotActivity");
+const S = {
+  mode: "auto",
+  poll: 15000,
+  timer: null,
+  x: 50,
+  y: 54,
+  angle: 0,
+  speed: 50,
+  data: {}
+};
 
-const systemStatus = $("systemStatus");
-const connectionStatus = $("connectionStatus");
-const activityStatus = $("activityStatus");
-const lastUpdated = $("lastUpdated");
-const autoStatus = $("autoStatus");
+// ---------------- CONNECTION STATUS ----------------
 
-const autoMode = $("autoMode");
-const manualMode = $("manualMode");
-const autoSection = $("autoSection");
-const manualSection = $("manualSection");
-
-let currentMode = "AUTO";
-let robotPosition = 12;
-let robotHeight = 48;
-
-let updateInProgress = false;
-
-// ==================================================
-// 1. CONNECTION INDICATORS
-// ==================================================
-
-function setConnectionStatus(connected) {
-
-    const connectionDot =
-        connectionStatus.previousElementSibling;
-
-    const systemDot =
-        systemStatus.previousElementSibling;
-
-    if (connected) {
-
-        connectionStatus.textContent = "CONNECTED";
-        connectionDot.style.background = "#38d996";
-
-        systemStatus.textContent = "DATA RECEIVED";
-        systemDot.style.background = "#38d996";
-
-    } else {
-
-        connectionStatus.textContent = "CONNECTION ERROR";
-        connectionDot.style.background = "#ff626f";
-
-        systemStatus.textContent = "DATA UNAVAILABLE";
-        systemDot.style.background = "#ff626f";
-    }
+function connection(ok, msg) {
+  $("connectionLabel").textContent = msg;
+  $("connectionDot").style.color = ok ? "#a3e635" : "#ef4444";
+  $("pollState").textContent = ok
+    ? "Cloudflare connected · live polling"
+    : msg;
 }
 
-// ==================================================
-// 2. FETCH LATEST ADAFRUIT IO RECORD
-// ==================================================
+// ---------------- OPERATING MODE ----------------
 
-async function getFeedRecord(feedKey) {
+function setMode(mode) {
+  S.mode = mode;
 
-    const url =
-        `https://io.adafruit.com/api/v2/${AIO_USERNAME}` +
-        `/feeds/${encodeURIComponent(feedKey)}/data/last`;
+  $("autoMode").classList.toggle("selected", mode === "auto");
+  $("manualMode").classList.toggle("selected", mode === "manual");
 
-    const response = await fetch(url, {
-        method: "GET",
-        cache: "no-store",
-        headers: {
-            "Accept": "application/json"
-        }
+  $("modeReadout").textContent =
+    mode === "auto" ? "AUTONOMOUS" : "MANUAL";
+
+  $("manualCommand").textContent =
+    mode === "manual"
+      ? "Ready for local preview"
+      : "Switch to Manual Mode";
+}
+
+$("autoMode").onclick = () => setMode("auto");
+$("manualMode").onclick = () => setMode("manual");
+
+// ---------------- ROBOT SIMULATOR ----------------
+
+function draw() {
+  const robot = $("robot");
+
+  robot.style.left = S.x + "%";
+  robot.style.top = S.y + "%";
+
+  robot.style.transform =
+    `translate(-50%, -50%) rotate(${S.angle}deg)`;
+
+  $("position").textContent =
+    `X ${Math.round(S.x)} · Y ${Math.round(S.y)}`;
+}
+
+function move(amount) {
+  const angle = S.angle * Math.PI / 180;
+
+  S.x += Math.sin(angle) * amount;
+  S.y -= Math.cos(angle) * amount;
+
+  if (
+    S.x < 9 || S.x > 91 ||
+    S.y < 20 || S.y > 88
+  ) {
+    S.angle = (S.angle + 150) % 360;
+
+    S.x = Math.max(9, Math.min(91, S.x));
+    S.y = Math.max(20, Math.min(88, S.y));
+  }
+
+  draw();
+}
+
+function autoAnimate(status) {
+  if (S.mode !== "auto") return;
+
+  const state = String(status || "").toLowerCase();
+
+  if (state.includes("turn_left") || state.includes("turn left")) {
+    S.angle = (S.angle + 325) % 360;
+  } else if (
+    state.includes("turn_right") ||
+    state.includes("turn right")
+  ) {
+    S.angle = (S.angle + 35) % 360;
+  } else if (
+    state.includes("reverse") ||
+    state.includes("revers")
+  ) {
+    move(-4);
+  } else if (
+    state === "forward" ||
+    state.includes("moving forward")
+  ) {
+    move(4);
+  }
+
+  draw();
+}
+
+// ---------------- SENSOR DISPLAY ----------------
+
+function ir(value) {
+  if (value == null) return "—";
+
+  return String(value) === "0"
+    ? "OBSTACLE"
+    : "CLEAR";
+}
+
+// ---------------- RENDER TELEMETRY ----------------
+
+function render(feeds) {
+  S.data = feeds;
+
+  const distance = Number(feeds.distance);
+  const status = feeds["robot-status"] || "Unknown";
+
+  // Distance
+  $("distance").textContent =
+    Number.isFinite(distance)
+      ? distance.toFixed(2)
+      : "—";
+
+  $("meter").style.width =
+    Number.isFinite(distance)
+      ? Math.max(0, Math.min(100, distance / 350 * 100)) + "%"
+      : "0%";
+
+  // IR sensors
+  $("leftIR").textContent = ir(feeds["left-ir"]);
+  $("rightIR").textContent = ir(feeds["right-ir"]);
+
+  $("leftText").textContent =
+    String(feeds["left-ir"]) === "0"
+      ? "Obstacle detected"
+      : "No obstacle signal";
+
+  $("rightText").textContent =
+    String(feeds["right-ir"]) === "0"
+      ? "Obstacle detected"
+      : "No obstacle signal";
+
+  // Buzzer
+  $("buzzer").textContent =
+    feeds.buzzer == null
+      ? "—"
+      : String(feeds.buzzer) === "1"
+        ? "ON"
+        : "OFF";
+
+  // Robot state
+  $("robotStatus").textContent = status;
+
+  $("statusPill").textContent =
+    String(status).toUpperCase().slice(0, 20);
+
+  $("lastUpdated").textContent =
+    "Last feed values received " +
+    new Date().toLocaleTimeString();
+
+  // Feed monitor
+  $("fDistance").textContent = feeds.distance ?? "—";
+  $("fLeft").textContent = feeds["left-ir"] ?? "—";
+  $("fRight").textContent = feeds["right-ir"] ?? "—";
+  $("fStatus").textContent = status;
+  $("fBuzzer").textContent = feeds.buzzer ?? "—";
+
+  // Simulator status
+  $("motion").textContent = status;
+
+  autoAnimate(status);
+}
+
+// ---------------- CLOUDFLARE API CONNECTION ----------------
+
+async function refresh() {
+  try {
+    const response = await fetch(API_URL, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json"
+      },
+      cache: "no-store"
     });
 
     if (!response.ok) {
-        throw new Error(
-            `${feedKey}: HTTP ${response.status}`
-        );
+      throw new Error(
+        "Cloudflare API HTTP " + response.status
+      );
     }
 
-    const record = await response.json();
+    const result = await response.json();
 
-    if (
-        !record ||
-        record.value === undefined ||
-        record.value === null
-    ) {
-        throw new Error(`No data available for ${feedKey}`);
+    if (!result.success || !result.feeds) {
+      throw new Error(
+        result.error || "Telemetry data unavailable"
+      );
     }
 
-    return record;
+    render(result.feeds);
+
+    connection(true, "Cloudflare API connected");
+
+    $("pollState").textContent =
+      "Updated " +
+      new Date(result.updatedAt).toLocaleTimeString();
+
+  } catch (error) {
+    console.error("Telemetry connection error:", error);
+
+    connection(false, error.message);
+  }
 }
 
-// ==================================================
-// 3. FORMAT ADAFRUIT TIMESTAMP
-// ==================================================
+// ---------------- AUTOMATIC DATA REFRESH ----------------
 
-function formatTimestamp(records) {
+function start() {
+  if (S.timer) {
+    clearInterval(S.timer);
+  }
 
-    const timestamps = records
-        .map(record => {
-            if (record.created_epoch) {
-                return Number(record.created_epoch) * 1000;
-            }
+  refresh();
 
-            if (record.created_at) {
-                return new Date(record.created_at).getTime();
-            }
-
-            return 0;
-        })
-        .filter(timestamp => Number.isFinite(timestamp) && timestamp > 0);
-
-    if (timestamps.length === 0) {
-        return "Timestamp unavailable";
-    }
-
-    const newestTimestamp = Math.max(...timestamps);
-
-    return new Date(newestTimestamp).toLocaleString();
+  S.timer = setInterval(refresh, S.poll);
 }
 
-// ==================================================
-// 4. DISPLAY SENSOR DATA
-// ==================================================
+// ---------------- CLOUD SETTINGS BUTTON ----------------
 
-function displaySensorData(records) {
+// Adafruit credentials are no longer entered in the website.
+// Cloudflare securely handles the Adafruit IO connection.
 
-    const distance = Number(records[0].value);
-    const left = Number(records[1].value);
-    const right = Number(records[2].value);
+$("settingsOpen").textContent = "CLOUD CONNECTED";
+$("settingsOpen").disabled = true;
 
-    const status = String(records[3].value).trim().toUpperCase();
-    const buzzer = Number(records[4].value);
+// Manual refresh button
+$("refresh").onclick = refresh;
 
-    if (
-        !Number.isFinite(distance) ||
-        !Number.isFinite(left) ||
-        !Number.isFinite(right) ||
-        !Number.isFinite(buzzer)
-    ) {
-        throw new Error("Invalid sensor data received");
-    }
+// ---------------- MANUAL SIMULATOR CONTROLS ----------------
 
-    // Ultrasonic distance
-    if (distance === 999) {
+function command(commandName) {
+  if (S.mode !== "manual") {
+    $("manualCommand").textContent =
+      "Switch to Manual Mode first";
+    return;
+  }
 
-        distanceValue.textContent = "NO ECHO";
-        distanceValue.nextElementSibling.style.display = "none";
+  $("manualCommand").textContent =
+    commandName.toUpperCase();
 
-    } else if (distance >= 0) {
+  $("motion").textContent =
+    "Manual preview: " + commandName;
 
-        distanceValue.textContent = distance.toFixed(1);
-        distanceValue.nextElementSibling.style.display = "inline";
-    }
+  const amount = S.speed / 20;
 
-    // IR sensors: active LOW
-    leftIR.textContent = left === 0 ? "DETECTED" : "CLEAR";
-    rightIR.textContent = right === 0 ? "DETECTED" : "CLEAR";
+  if (commandName === "forward") {
+    move(amount);
+  }
 
-    // Buzzer
-    buzzerStatus.textContent =
-        buzzer === 1 ? "ACTIVE" : "OFF";
+  if (commandName === "backward") {
+    move(-amount);
+  }
 
-    // Actual uploaded robot status
-    activityStatus.textContent = status;
+  if (commandName === "left") {
+    S.angle = (S.angle + 342) % 360;
+  }
 
-    // Actual Adafruit IO record timestamp
-    lastUpdated.textContent = formatTimestamp(records);
+  if (commandName === "right") {
+    S.angle = (S.angle + 18) % 360;
+  }
 
-    // Update robot visualization
-    if (currentMode === "AUTO") {
-        updateRobotMovement(status);
-    }
+  if (commandName === "stop") {
+    $("manualCommand").textContent = "STOPPED";
+  }
 
-    console.log("Latest Adafruit IO records:", records);
+  draw();
 }
 
-// ==================================================
-// 5. ROBOT VISUALIZATION
-// ==================================================
-
-function updateRobotMovement(status) {
-
-    const normalizedStatus = status.toUpperCase();
-
-    // Do not calculate obstacle detection independently.
-    // Use the robot status actually uploaded to Adafruit IO.
-
-    switch (normalizedStatus) {
-
-        case "FORWARD":
-
-            robotActivity.textContent = "Moving Forward";
-            autoStatus.textContent = "Robot moving forward";
-
-            robot.style.transform = "translateY(-50%)";
-            break;
-
-        case "STOP":
-
-            robotActivity.textContent = "Robot Stopped";
-            autoStatus.textContent = "Obstacle detected - stopping";
-
-            robot.style.transform =
-                "translateY(-50%) scale(0.92)";
-            break;
-
-        case "REVERSE":
-
-            robotActivity.textContent = "Reversing";
-            autoStatus.textContent = "Moving backward";
-
-            robot.style.transform =
-                "translateY(-50%) rotate(180deg)";
-            break;
-
-        case "TURN_LEFT":
-
-            robotActivity.textContent = "Turning Left";
-            autoStatus.textContent = "Turning left to avoid obstacle";
-
-            robot.style.transform =
-                "translateY(-50%) rotate(-25deg)";
-            break;
-
-        case "TURN_RIGHT":
-
-            robotActivity.textContent = "Turning Right";
-            autoStatus.textContent = "Turning right to avoid obstacle";
-
-            robot.style.transform =
-                "translateY(-50%) rotate(25deg)";
-            break;
-
-        case "FINAL_STOP":
-
-            robotActivity.textContent = "Final Stop";
-            autoStatus.textContent = "Avoidance sequence completed";
-
-            robot.style.transform =
-                "translateY(-50%) scale(0.92)";
-            break;
-
-        default:
-
-            robotActivity.textContent = status;
-            autoStatus.textContent = "Robot status received";
-
-            robot.style.transform = "translateY(-50%)";
-            break;
-    }
-}
-
-// ==================================================
-// 6. UPDATE DASHBOARD
-// ==================================================
-
-async function updateDashboard() {
-
-    if (updateInProgress) return;
-
-    updateInProgress = true;
-
-    try {
-
-        console.log("Fetching latest Adafruit IO data...");
-
-        const records = await Promise.all([
-            getFeedRecord(FEEDS.distance),
-            getFeedRecord(FEEDS.leftIR),
-            getFeedRecord(FEEDS.rightIR),
-            getFeedRecord(FEEDS.robotStatus),
-            getFeedRecord(FEEDS.buzzer)
-        ]);
-
-        displaySensorData(records);
-
-        setConnectionStatus(true);
-
-    } catch (error) {
-
-        console.error("Adafruit IO Error:", error);
-
-        setConnectionStatus(false);
-
-        autoStatus.textContent =
-            "Unable to retrieve latest cloud data";
-
-    } finally {
-
-        updateInProgress = false;
-    }
-}
-
-// ==================================================
-// 7. AUTO MODE
-// ==================================================
-
-autoMode.addEventListener("click", () => {
-
-    currentMode = "AUTO";
-
-    autoMode.classList.add("active");
-    manualMode.classList.remove("active");
-
-    autoSection.classList.remove("hidden");
-    manualSection.classList.add("hidden");
-
-    updateDashboard();
+document.querySelectorAll("[data-command]").forEach(button => {
+  button.onclick = () => command(button.dataset.command);
 });
 
-// ==================================================
-// 8. MANUAL MODE
-// ==================================================
+// ---------------- EMERGENCY STOP PREVIEW ----------------
 
-manualMode.addEventListener("click", () => {
+$("emergency").onclick = () => {
+  setMode("manual");
 
-    currentMode = "MANUAL";
+  $("manualCommand").textContent =
+    "STOPPED · LOCAL PREVIEW";
 
-    manualMode.classList.add("active");
-    autoMode.classList.remove("active");
+  $("motion").textContent = "Stopped";
+};
 
-    manualSection.classList.remove("hidden");
-    autoSection.classList.add("hidden");
+// ---------------- SIMULATOR SPEED ----------------
 
-    robotActivity.textContent = "Manual preview mode";
-});
+$("speed").oninput = event => {
+  S.speed = Number(event.target.value);
 
-// ==================================================
-// 9. MANUAL MOVEMENT PREVIEW
-// ==================================================
+  $("speedValue").textContent =
+    S.speed + "%";
+};
 
-document.querySelectorAll(".direction-button").forEach(button => {
+// ---------------- INITIALIZATION ----------------
 
-    button.addEventListener("click", () => {
+draw();
 
-        if (currentMode !== "MANUAL") return;
+setMode("auto");
 
-        const direction = button.dataset.direction;
-
-        switch (direction) {
-
-            case "forward":
-
-                robotPosition = Math.min(robotPosition + 5, 88);
-                robot.style.transform = "translateY(-50%)";
-                break;
-
-            case "reverse":
-
-                robotPosition = Math.max(robotPosition - 5, 5);
-                robot.style.transform =
-                    "translateY(-50%) rotate(180deg)";
-                break;
-
-            case "left":
-
-                robotHeight = Math.max(robotHeight - 5, 12);
-                robot.style.transform =
-                    "translateY(-50%) rotate(-25deg)";
-                break;
-
-            case "right":
-
-                robotHeight = Math.min(robotHeight + 5, 82);
-                robot.style.transform =
-                    "translateY(-50%) rotate(25deg)";
-                break;
-
-            case "stop":
-
-                robotActivity.textContent = "Robot stopped";
-                return;
-        }
-
-        robot.style.left = robotPosition + "%";
-        robot.style.top = robotHeight + "%";
-
-        robotActivity.textContent =
-            "Manual preview: " + direction.toUpperCase();
-    });
-});
-
-// ==================================================
-// 10. INITIALIZE DASHBOARD
-// ==================================================
-
-console.log("Smart Industrial Robot Dashboard Started");
-
-updateDashboard();
-
-// Refresh every 15 seconds
-setInterval(updateDashboard, REFRESH_INTERVAL);
+// Automatically connect to Cloudflare on page load.
+start();
 
