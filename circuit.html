@@ -1,279 +1,174 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080d16">
-    <title>Circuit Development | Smart Industrial Robot</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .circuit-hero {
-            padding: 35px;
-            background: linear-gradient(135deg, #14283b, #101a29);
-            border: 1px solid #29445c;
-            border-radius: 14px;
-            margin-bottom: 22px;
-        }
-
-        .circuit-hero h1 {
-            font-size: clamp(25px, 4vw, 36px);
-            margin-bottom: 12px;
-        }
-
-        .circuit-hero h1 span { color: var(--cyan); }
-
-        .circuit-hero p {
-            color: var(--muted);
-            line-height: 1.8;
-            font-size: 13px;
-        }
-
-        .circuit-button {
-            display: inline-block;
-            margin-top: 22px;
-            padding: 13px 20px;
-            background: var(--cyan);
-            color: #07121b;
-            text-decoration: none;
-            border-radius: 7px;
-            font-weight: bold;
-            font-size: 12px;
-        }
-
-        .circuit-button:hover { opacity: .85; }
-
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-bottom: 22px;
-        }
-
-        .info-card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-        }
-
-        .info-card h3 {
-            color: var(--cyan);
-            font-size: 13px;
-            margin-bottom: 12px;
-        }
-
-        .info-card p {
-            color: var(--muted);
-            font-size: 12px;
-            line-height: 1.7;
-        }
-
-        .circuit-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-        }
-
-        .circuit-table th,
-        .circuit-table td {
-            text-align: left;
-            padding: 13px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .circuit-table th {
-            color: var(--cyan);
-            background: #0b1521;
-        }
-
-        .circuit-table td { color: var(--muted); }
-
-        .architecture {
-            padding: 22px;
-            background: #0b1521;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            text-align: center;
-            line-height: 2.5;
-            color: var(--cyan);
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .architecture span { color: var(--muted); }
-
-        .back-link {
-            display: inline-block;
-            margin-bottom: 25px;
-            color: var(--cyan);
-            text-decoration: none;
-            font-size: 12px;
-        }
-
-        @media (max-width: 700px) {
-            .info-grid { grid-template-columns: 1fr; }
-            .circuit-hero { padding: 22px; }
-            .table-wrapper { overflow-x: auto; }
-            .circuit-table { min-width: 480px; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d16">
+  <title>Circzy Circuit | Smart Industrial Robot</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .circuit-hero {
+      padding: 35px;
+      background: linear-gradient(135deg, #14283b, #101a29);
+      border: 1px solid #29445c;
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+    .circuit-hero h1 { font-size: clamp(25px, 4vw, 36px); margin: 10px 0 12px; }
+    .circuit-hero h1 span { color: var(--cyan); }
+    .circuit-hero p { color: var(--muted); line-height: 1.8; font-size: 13px; }
+    .circuit-button {
+      display: inline-block; margin-top: 22px; padding: 13px 20px;
+      background: var(--cyan); color: #07121b; text-decoration: none;
+      border-radius: 7px; font-weight: bold; font-size: 12px;
+    }
+    .circuit-button:hover { opacity: .85; }
+    .info-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 15px; margin-bottom: 22px;
+    }
+    .info-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .info-card h3 { color: var(--cyan); font-size: 13px; margin-bottom: 12px; }
+    .info-card p { color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .circuit-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .circuit-table th, .circuit-table td {
+      text-align: left; padding: 13px; border-bottom: 1px solid var(--border);
+    }
+    .circuit-table th { color: var(--cyan); background: #0b1521; }
+    .circuit-table td { color: var(--muted); }
+    .architecture {
+      padding: 22px; background: #0b1521; border: 1px solid var(--border);
+      border-radius: 10px; text-align: center; line-height: 2.2;
+      color: var(--cyan); font-size: 13px; font-weight: bold;
+    }
+    .architecture span { color: var(--muted); }
+    .back-link {
+      display: inline-block; margin-bottom: 25px; color: var(--cyan);
+      text-decoration: none; font-size: 12px;
+    }
+    .notice {
+      margin-top: 14px; padding: 14px; border-radius: 8px;
+      border: 1px solid #6b542f; background: #2b241b;
+      color: #ffd49b; font-size: 12px; line-height: 1.7;
+    }
+    @media (max-width: 700px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .circuit-hero { padding: 22px; }
+      .table-wrapper { overflow-x: auto; }
+      .circuit-table { min-width: 520px; }
+    }
+  </style>
 </head>
-
 <body>
-
 <header class="topbar">
-    <div class="brand">
-        <div class="brand-icon">S</div>
-        <div>
-            <h2>SMART<span>ROBOT</span></h2>
-            <small>INDUSTRIAL AUTONOMOUS SYSTEM</small>
-        </div>
+  <div class="brand">
+    <div class="brand-icon">S</div>
+    <div>
+      <h2>SMART<span>ROBOT</span></h2>
+      <small>INDUSTRIAL AUTONOMOUS SYSTEM</small>
     </div>
-
-    <div class="connection">
-        <span class="status-dot" style="background:#38d996"></span>
-        CIRCUIT DOCUMENTATION
-    </div>
+  </div>
+  <div class="connection">
+    <span class="status-dot online"></span>
+    CIRCZY CIRCUIT REFERENCE
+  </div>
 </header>
 
 <main class="container">
+  <a href="index.html" class="back-link">← BACK TO ROBOT CONTROL CENTER</a>
 
-    <a href="index.html" class="back-link">
-        ← BACK TO ROBOT CONTROL CENTER
+  <section class="circuit-hero">
+    <p class="eyebrow">PROJECT 02 / ESP8266 HARDWARE SIMULATION</p>
+    <h1>Robot <span>Circuit Development</span></h1>
+    <p>
+      This page links to the shared Circzy simulation for the
+      IoT-Based Smart Industrial Surveillance &amp; Autonomous
+      Obstacle-Avoidance Robot. The required controller is the
+      ESP8266 NodeMCU ESP-12E.
+    </p>
+    <a class="circuit-button" href="https://creator.circzy.com/#/p/2vusBsDjj7" target="_blank" rel="noopener noreferrer">
+      OPEN CIRCZY ROBOT CIRCUIT ↗
     </a>
+    <div class="notice">
+      The Circzy link opens the external simulator. The GitHub website does not embed
+      or control the simulator directly. Run the circuit in Circzy to test its
+      electronics and firmware.
+    </div>
+  </section>
 
-    <section class="circuit-hero">
-        <p class="eyebrow">PROJECT 02 / HARDWARE DEVELOPMENT</p>
+  <section class="info-grid">
+    <article class="info-card">
+      <h3>01 / Main Controller</h3>
+      <p>ESP8266 NodeMCU ESP-12E reads the sensors, runs the robot logic and provides Wi-Fi connectivity.</p>
+    </article>
+    <article class="info-card">
+      <h3>02 / Obstacle Detection</h3>
+      <p>The HC-SR04 measures front distance. Two IR proximity sensors provide left and right detection inputs.</p>
+    </article>
+    <article class="info-card">
+      <h3>03 / Motor Control</h3>
+      <p>The L298N motor driver controls the two DC gear motors for forward, reverse and turning movement.</p>
+    </article>
+  </section>
 
-        <h1>Robot <span>Circuit Development</span></h1>
+  <section class="panel" style="margin-bottom:22px">
+    <p class="eyebrow">CURRENT CIRCZY SIMULATOR CONFIGURATION</p>
+    <h2 style="margin-bottom:14px">Tested Pin Mapping</h2>
+    <div class="table-wrapper">
+      <table class="circuit-table">
+        <thead><tr><th>Component</th><th>Signal</th><th>NodeMCU Pin</th></tr></thead>
+        <tbody>
+          <tr><td>L298N</td><td>IN1</td><td>D0</td></tr>
+          <tr><td>L298N</td><td>IN2</td><td>D1</td></tr>
+          <tr><td>L298N</td><td>IN3</td><td>D2</td></tr>
+          <tr><td>L298N</td><td>IN4</td><td>D8</td></tr>
+          <tr><td>Left IR sensor</td><td>OUT</td><td>D7</td></tr>
+          <tr><td>Right IR sensor</td><td>OUT</td><td>D6</td></tr>
+          <tr><td>HC-SR04</td><td>TRIG</td><td>D5</td></tr>
+          <tr><td>HC-SR04</td><td>ECHO</td><td>D3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice">
+      This is the pin mapping used in the latest successful Circzy ultrasonic test.
+      It is a simulator mapping, not yet a validated physical-hardware wiring plan.
+      D3 (GPIO0) and D8 (GPIO15) are ESP8266 boot-strap pins and require careful
+      review before real hardware deployment. On a physical ESP8266, use a voltage
+      divider or level shifter for the HC-SR04's 5V ECHO output.
+    </div>
+  </section>
 
-        <p>
-            Explore the electronic architecture, sensor connections,
-            motor control system and simulation environment of the
-            IoT-Based Smart Industrial Surveillance & Autonomous
-            Obstacle-Avoidance Robot.
-        </p>
+  <section class="panel" style="margin-bottom:22px">
+    <p class="eyebrow">SYSTEM ARCHITECTURE</p>
+    <h2 style="margin-bottom:14px">Project Data Flow</h2>
+    <div class="architecture">
+      HC-SR04 + LEFT IR + RIGHT IR<br>↓<br>
+      ESP8266 NODEMCU ESP-12E<br>↓<br>
+      L298N MOTOR DRIVER → TWO DC MOTORS<br><br>
+      <span>ESP8266 → Wi-Fi → ADAFRUIT IO → GITHUB PAGES DASHBOARD</span>
+    </div>
+  </section>
 
-        <a
-            class="circuit-button"
-            href="https://mokxi.com/p/zN6dnwdYcc191QU1?utm_source=share&utm_medium=link&ref=lYChzRp-8PyPeUnpd6INZmQRiT0Iaf0iUUcPv_7LEmt5DOkxAbwY_eI"
-            target="_blank"
-            rel="noopener noreferrer">
-            OPEN LIVE MOKXI CIRCUIT ↗
-        </a>
-    </section>
+  <section class="panel" style="margin-bottom:22px">
+    <p class="eyebrow">SIMULATION ENVIRONMENT</p>
+    <h2 style="margin-bottom:12px">Circzy Circuit Workspace</h2>
+    <p style="color:var(--muted);font-size:13px;line-height:1.8">
+      Circzy is the selected circuit simulation workspace for Project 02.
+      Use the shared circuit link to open the ESP8266 robot, inspect connections,
+      run the simulation and test the current firmware.
+    </p>
+    <a class="circuit-button" href="https://creator.circzy.com/#/p/2vusBsDjj7" target="_blank" rel="noopener noreferrer">
+      VISIT CIRCZY SIMULATOR ↗
+    </a>
+  </section>
 
-    <section class="info-grid">
-
-        <article class="info-card">
-            <h3>01 / Main Controller</h3>
-            <p>
-                ESP8266 NodeMCU ESP-12E processes sensor information,
-                executes navigation logic and communicates with
-                Adafruit IO through Wi-Fi.
-            </p>
-        </article>
-
-        <article class="info-card">
-            <h3>02 / Obstacle Detection</h3>
-            <p>
-                An HC-SR04 ultrasonic sensor measures distance.
-                Two IR proximity sensors monitor the left and
-                right sides of the robot.
-            </p>
-        </article>
-
-        <article class="info-card">
-            <h3>03 / Motor Control</h3>
-            <p>
-                The L298N motor driver receives control signals
-                from the NodeMCU and operates the two DC motors
-                for forward, reverse and turning movements.
-            </p>
-        </article>
-
-    </section>
-
-    <section class="panel" style="margin-bottom:22px">
-        <div class="panel-heading">
-            <div>
-                <p class="eyebrow">ELECTRONIC CONNECTIONS</p>
-                <h2>ESP8266 Pin Configuration</h2>
-            </div>
-        </div>
-
-        <div class="table-wrapper">
-            <table class="circuit-table">
-                <thead>
-                    <tr>
-                        <th>Component</th>
-                        <th>Signal</th>
-                        <th>NodeMCU Pin</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>HC-SR04</td><td>TRIG</td><td>D5</td></tr>
-                    <tr><td>HC-SR04</td><td>ECHO</td><td>D6 (voltage divider)</td></tr>
-                    <tr><td>Left IR Sensor</td><td>OUT</td><td>D1</td></tr>
-                    <tr><td>Right IR Sensor</td><td>OUT</td><td>D2</td></tr>
-                    <tr><td>L298N</td><td>IN1</td><td>D0</td></tr>
-                    <tr><td>L298N</td><td>IN2</td><td>D7</td></tr>
-                    <tr><td>L298N</td><td>IN3</td><td>D8</td></tr>
-                    <tr><td>L298N</td><td>IN4</td><td>RX / GPIO3</td></tr>
-                    <tr><td>Buzzer</td><td>Control</td><td>D3</td></tr>
-                    <tr><td>LED</td><td>Control</td><td>D4</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section class="panel" style="margin-bottom:22px">
-        <div class="panel-heading">
-            <div>
-                <p class="eyebrow">SYSTEM ARCHITECTURE</p>
-                <h2>How the Circuit Works</h2>
-            </div>
-        </div>
-
-        <div class="architecture">
-            HC-SR04 + LEFT IR + RIGHT IR
-            <br>↓
-            <br>ESP8266 NODEMCU ESP-12E
-            <br>↓
-            <br>L298N MOTOR DRIVER
-            <br>↓
-            <br>TWO DC MOTORS
-            <br><br>
-            <span>ESP8266 → Wi-Fi → ADAFRUIT IO → WEB DASHBOARD</span>
-        </div>
-    </section>
-
-    <section class="panel" style="margin-bottom:22px">
-        <p class="eyebrow">SIMULATION ENVIRONMENT</p>
-        <h2 style="margin-bottom:12px">Mokxi Circuit Workspace</h2>
-
-        <p style="color:var(--muted);font-size:13px;line-height:1.8">
-            The external Mokxi workspace contains the shared circuit
-            simulation for Project 02. Open it to inspect the
-            actual circuit and its components.
-        </p>
-
-        <a
-            class="circuit-button"
-            href="https://mokxi.com/p/zN6dnwdYcc191QU1?utm_source=share&utm_medium=link&ref=lYChzRp-8PyPeUnpd6INZmQRiT0Iaf0iUUcPv_7LEmt5DOkxAbwY_eI"
-            target="_blank"
-            rel="noopener noreferrer">
-            VISIT CIRCUIT SIMULATOR ↗
-        </a>
-    </section>
-
-    <footer>
-        <p>SMART INDUSTRIAL ROBOT © 2026</p>
-        <p>GYANSIFY PROJECT 02 · ESP8266 NODEMCU</p>
-    </footer>
-
+  <footer>
+    <p>SMART INDUSTRIAL ROBOT © 2026</p>
+    <p>GYANSIFY PROJECT 02 · ESP8266 NODEMCU · CIRCZY</p>
+  </footer>
 </main>
-
 </body>
 </html>

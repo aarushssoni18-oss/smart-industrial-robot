@@ -1,5 +1,7 @@
 // Smart Industrial Robot dashboard
+// Circzy is the circuit simulator; this page reads telemetry through the existing Cloudflare Worker.
 // Cloud telemetry is display-only. Virtual Factory navigation is independent.
+// Remote motor commands are not enabled in this version.
 
 const API_URL = "https://crimson-frog-06b6.aarushssoni18.workers.dev/api/telemetry";
 const REFRESH_INTERVAL = 5000;
