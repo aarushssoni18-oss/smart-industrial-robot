@@ -43,7 +43,6 @@ The circuit is developed and tested in Circzy. The website is a separate dashboa
 - Two DC gear motors.
 - Robot chassis and suitable battery supply.
 - Jumper wires and supporting circuit components.
-- Buzzer/indicator components if included in the active circuit build.
 
 ## 4. System architecture
 
@@ -116,7 +115,7 @@ The Adafruit IO group used for this project is:
 
 `smart-industrial-robot`
 
-The five telemetry feeds are:
+The four telemetry feeds used by this Circzy build are:
 
 | Feed key | Purpose |
 |---|---|
@@ -124,7 +123,6 @@ The five telemetry feeds are:
 | `left-ir` | Left IR sensor output/status |
 | `right-ir` | Right IR sensor output/status |
 | `robot-status` | Robot operating state |
-| `buzzer` | Buzzer state |
 
 Example group data payload (illustrative):
 
@@ -134,8 +132,7 @@ Example group data payload (illustrative):
     {"key": "distance", "value": "18.4"},
     {"key": "left-ir", "value": "1"},
     {"key": "right-ir", "value": "1"},
-    {"key": "robot-status", "value": "OBSTACLE_AVOIDANCE"},
-    {"key": "buzzer", "value": "0"}
+    {"key": "robot-status", "value": "OBSTACLE_AVOIDANCE"}
   ]
 }
 ```
@@ -161,7 +158,7 @@ The website files are:
 The website currently:
 
 - Requests telemetry from the configured Cloudflare Worker endpoint.
-- Displays distance, left IR, right IR, buzzer and robot status.
+- Displays distance, left IR, right IR and robot status.
 - Shows the latest telemetry timestamp.
 - Shows a browser-based virtual-factory animation.
 - Provides pause, resume and new-route controls for that animation.
@@ -187,8 +184,7 @@ The dashboard expects a JSON response in this shape:
     "distance": "18.4",
     "left-ir": "1",
     "right-ir": "1",
-    "robot-status": "OBSTACLE_AVOIDANCE",
-    "buzzer": "0"
+    "robot-status": "OBSTACLE_AVOIDANCE"
   }
 }
 ```

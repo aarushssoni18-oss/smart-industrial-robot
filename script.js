@@ -13,7 +13,6 @@ const ui = {
   distance: $("distanceValue"),
   leftIR: $("leftIR"),
   rightIR: $("rightIR"),
-  buzzer: $("buzzerStatus"),
 
   connection: $("connectionStatus"),
   connectionDot: $("connectionDot"),
@@ -67,19 +66,6 @@ function irStatus(v) {
   return "--";
 }
 
-function buzzerStatus(v) {
-  const s = String(v ?? "").trim().toLowerCase();
-
-  if (["1", "on", "true", "active"].includes(s)) {
-    return "ON";
-  }
-
-  if (["0", "off", "false", "inactive"].includes(s)) {
-    return "OFF";
-  }
-
-  return "--";
-}
 
 // Real hardware/cloud values are only displayed here.
 // They do not steer the animation.
@@ -94,7 +80,6 @@ function renderTelemetry(data) {
 
   text(ui.leftIR, irStatus(f["left-ir"]));
   text(ui.rightIR, irStatus(f["right-ir"]));
-  text(ui.buzzer, buzzerStatus(f.buzzer));
 
   text(
     ui.activity,
@@ -127,8 +112,7 @@ function validPayload(data) {
     "distance",
     "left-ir",
     "right-ir",
-    "robot-status",
-    "buzzer"
+    "robot-status"
   ].every(k => f[k] !== undefined && f[k] !== null);
 }
 
